@@ -1,0 +1,199 @@
+:root {
+  color: #1c1915;
+  background: #f3efe6;
+  font-family: "Segoe UI", "Noto Sans", sans-serif;
+  line-height: 1.4;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+a { color: #0f6b4c; }
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button, .as-button {
+  background: #0f6b4c;
+  color: white;
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 12px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+
+button.quiet, a.quiet {
+  background: transparent;
+  color: #0f6b4c;
+  border: 1px solid #0f6b4c;
+}
+
+button.warn { background: #9b2c2c; }
+
+header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 20px;
+  background: #1f3d34;
+  color: white;
+}
+
+header a { color: white; text-decoration: none; font-weight: 700; }
+
+header nav { display: flex; gap: 12px; align-items: center; }
+
+header nav a { font-weight: 500; }
+header button.quiet { color: white; border-color: white; }
+input[type="checkbox"] { width: auto; }
+
+main { max-width: 980px; margin: 0 auto; padding: 20px 16px 48px; }
+
+h1 { font-size: 28px; margin: 0 0 8px; }
+
+h2 { font-size: 18px; margin: 22px 0 8px; }
+
+.card {
+  background: white;
+  border: 1px solid #e4dccb;
+  border-radius: 10px;
+  padding: 14px;
+  margin-top: 12px;
+}
+
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+
+label { display: grid; gap: 4px; font-size: 14px; margin: 8px 0; }
+
+input, select, textarea {
+  border: 1px solid #cfc6b4;
+  border-radius: 6px;
+  padding: 8px;
+  background: white;
+  width: 100%;
+}
+
+textarea { min-height: 70px; }
+
+table { width: 100%; border-collapse: collapse; }
+
+th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid #eee6d8; vertical-align: top; }
+
+.note { color: #5c564c; font-size: 14px; }
+
+.error { background: #fde8e8; color: #9b2c2c; padding: 8px 10px; border-radius: 6px; }
+
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0; }
+
+.tabs button { background: white; color: #1c1915; border: 1px solid #d9d0c0; }
+
+.tabs button[aria-current="page"] { background: #0f6b4c; color: white; border-color: #0f6b4c; }
+
+.stats { display: flex; gap: 16px; flex-wrap: wrap; }
+
+.stats div { background: #f7f3ea; border-radius: 8px; padding: 8px 12px; }
+
+.charts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.chart {
+  margin: 0;
+  background: #fffaf3;
+  border: 1px solid #e4dccb;
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.chart figcaption {
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.chart-body {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.donut { width: 148px; height: 148px; flex: 0 0 auto; }
+
+.legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.legend li {
+  display: grid;
+  grid-template-columns: 12px 1fr;
+  gap: 4px 8px;
+  align-items: center;
+}
+
+.legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  grid-row: span 2;
+}
+
+.legend b { color: #1c1915; }
+
+.bars { display: grid; gap: 8px; }
+
+.bar-row {
+  display: grid;
+  grid-template-columns: minmax(90px, 34%) 1fr auto;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+}
+
+.bar-track {
+  height: 12px;
+  background: #efe8da;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar-fill { height: 100%; border-radius: 999px; }
+
+.extra { display: none; }
+
+#vote-fields[data-subject="reserve_rate"] .for-reserve,
+#vote-fields[data-subject="spend_limit"] .for-limit,
+#vote-fields[data-subject="admit_partner"] .for-email,
+#vote-fields[data-subject="observer_appoint"] .for-email,
+#vote-fields[data-subject="exclude_partner"] .for-member,
+#vote-fields[data-subject="share_change"] .for-shares,
+#vote-fields[data-subject="task_rules"] .for-text,
+#vote-fields[data-subject="period_rules"] .for-text,
+#vote-fields[data-subject="close_business"] .for-text { display: block; }
+
+.chat { display: grid; gap: 8px; }
+
+.chat p { margin: 0; background: #f7f3ea; border-radius: 8px; padding: 8px; }
+
+.unread { font-weight: 700; }
+
+@media (max-width: 720px) {
+  .grid, .charts { grid-template-columns: 1fr; }
+  .chart-body { flex-direction: column; align-items: flex-start; }
+  .bar-row { grid-template-columns: 1fr; }
+  header { align-items: flex-start; flex-direction: column; }
+}

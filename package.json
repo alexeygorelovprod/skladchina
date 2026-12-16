@@ -1,0 +1,28 @@
+{
+  "name": "skladchina",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Складчина — учёт совместного бизнеса партнёров",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "postinstall": "npm run generate -w @skladchina/db",
+    "infra": "node scripts/infra.mjs",
+    "setup": "npm run push -w @skladchina/db && npm run triggers -w @skladchina/db && npm run seed -w @skladchina/db",
+    "dev": "concurrently -n api,worker,admin,desktop -c blue,magenta,yellow,green \"npm run dev -w @skladchina/api\" \"npm run dev -w @skladchina/worker\" \"npm run dev -w @skladchina/admin\" \"npm run dev -w @skladchina/desktop\"",
+    "test": "npm run test -w @skladchina/domain",
+    "smoke": "node scripts/smoke.mjs",
+    "dist:win": "npm run dist:win -w @skladchina/desktop",
+    "dist:linux": "npm run dist:linux -w @skladchina/desktop"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "embedded-postgres": "17.5.0-beta.15",
+    "s3rver": "^3.7.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

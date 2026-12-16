@@ -1,0 +1,15 @@
+#!/bin/sh
+set -e
+rm -f /usr/share/applications/skladchina.desktop
+if [ -f /var/lib/skladchina/desktop-path ]; then
+  SHORTCUT=$(cat /var/lib/skladchina/desktop-path)
+  rm -f "$SHORTCUT"
+fi
+if [ "$1" = "purge" ]; then
+  rm -rf /var/lib/skladchina
+  if [ -e /usr/share/debconf/confmodule ]; then
+    . /usr/share/debconf/confmodule
+    db_purge
+  fi
+fi
+exit 0

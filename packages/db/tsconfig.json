@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@skladchina/domain": ["../domain/src/index.ts"]
+    }
+  },
+  "include": ["src"]
+}

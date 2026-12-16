@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@skladchina/domain": ["../../packages/domain/src/index.ts"],
+      "@skladchina/db": ["../../packages/db/src/index.ts"]
+    }
+  },
+  "include": ["src"]
+}

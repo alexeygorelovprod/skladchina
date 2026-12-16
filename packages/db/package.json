@@ -1,0 +1,31 @@
+{
+  "name": "@skladchina/db",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "generate": "prisma generate",
+    "push": "prisma db push --schema prisma/schema.prisma",
+    "triggers": "tsx src/triggers.ts",
+    "seed": "tsx src/seed.ts",
+    "postinstall": "prisma generate"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.16.0",
+    "@skladchina/domain": "*",
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.7",
+    "otpauth": "^9.3.6",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/pg": "^8.11.10",
+    "prisma": "^6.16.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  }
+}

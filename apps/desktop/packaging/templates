@@ -1,0 +1,11 @@
+Template: skladchina/desktop
+Type: boolean
+Default: true
+Description: Добавить ярлык «Складчина» на рабочий стол?
+ Программу можно будет открыть значком на рабочем столе.
+
+Template: skladchina/menu
+Type: boolean
+Default: true
+Description: Добавить «Складчина» в меню приложений?
+ Пункт появится в меню запуска программ.

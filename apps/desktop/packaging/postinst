@@ -1,0 +1,55 @@
+#!/bin/sh
+set -e
+. /usr/share/debconf/confmodule
+db_get skladchina/desktop
+WANT_DESKTOP="$RET"
+db_get skladchina/menu
+WANT_MENU="$RET"
+db_stop
+
+if [ -f /opt/skladchina/chrome-sandbox ]; then
+  chmod 4755 /opt/skladchina/chrome-sandbox || true
+fi
+
+install_desktop() {
+  dest="$1"
+  mode="$2"
+  sed 's/\r$//' /opt/skladchina/skladchina.desktop > "$dest"
+  chmod "$mode" "$dest"
+}
+
+if [ "$WANT_MENU" = "true" ]; then
+  install_desktop /usr/share/applications/skladchina.desktop 644
+else
+  rm -f /usr/share/applications/skladchina.desktop
+fi
+
+TARGET_USER="${SUDO_USER:-}"
+if [ -z "$TARGET_USER" ] || [ "$TARGET_USER" = "root" ]; then
+  TARGET_USER=$(logname 2>/dev/null || true)
+fi
+mkdir -p /var/lib/skladchina
+rm -f /var/lib/skladchina/desktop-path
+
+if [ "$WANT_DESKTOP" = "true" ] && [ -n "$TARGET_USER" ] && [ "$TARGET_USER" != "root" ]; then
+  HOME_DIR=$(getent passwd "$TARGET_USER" | cut -d: -f6)
+  DESKTOP_DIR="$HOME_DIR/Desktop"
+  if [ -d "$HOME_DIR/Рабочий стол" ]; then
+    DESKTOP_DIR="$HOME_DIR/Рабочий стол"
+  fi
+  if [ -n "$HOME_DIR" ]; then
+    FOUND=$(su - "$TARGET_USER" -c "xdg-user-dir DESKTOP" 2>/dev/null || true)
+    if [ -n "$FOUND" ] && [ "$FOUND" != "$HOME_DIR" ]; then
+      DESKTOP_DIR="$FOUND"
+    fi
+  fi
+  mkdir -p "$DESKTOP_DIR"
+  install_desktop "$DESKTOP_DIR/Складчина.desktop" 755
+  chown "$TARGET_USER":"$TARGET_USER" "$DESKTOP_DIR/Складчина.desktop" || chown "$TARGET_USER" "$DESKTOP_DIR/Складчина.desktop"
+  if command -v gio >/dev/null 2>&1; then
+    su - "$TARGET_USER" -c "gio set \"$DESKTOP_DIR/Складчина.desktop\" metadata::trusted true" >/dev/null 2>&1 || true
+  fi
+  printf "%s\n" "$DESKTOP_DIR/Складчина.desktop" > /var/lib/skladchina/desktop-path
+fi
+
+exit 0

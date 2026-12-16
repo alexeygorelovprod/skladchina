@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+. /usr/share/debconf/confmodule
+db_fset skladchina/desktop seen false || true
+db_fset skladchina/menu seen false || true
+db_input high skladchina/desktop || true
+db_input high skladchina/menu || true
+db_go || true

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+release/
+data/
+.env
+.env.*
+!.env.example
+secrets.json
+*.pem
+*.log
+.DS_Store

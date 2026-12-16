@@ -1,0 +1,454 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x", "windows"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String         @id @db.Uuid
+  email         String         @unique
+  displayName   String         @map("display_name")
+  phone         String?
+  locale        String         @default("ru")
+  status        String         @default("active")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  deletedAt     DateTime?      @map("deleted_at")
+  providers     AuthProvider[]
+  memberships   Membership[]
+  refreshTokens RefreshToken[]
+  notifications Notification[]
+
+  @@map("users")
+}
+
+model AuthProvider {
+  id             String   @id @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider       String
+  providerUserId String   @map("provider_user_id")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@unique([provider, providerUserId])
+  @@map("user_auth_providers")
+}
+
+model EmailCode {
+  id        String   @id @db.Uuid
+  email     String
+  codeHash  String   @map("code_hash")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([email])
+  @@map("email_codes")
+}
+
+model RefreshToken {
+  id        String   @id @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique @map("token_hash")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("refresh_tokens")
+}
+
+model AdminUser {
+  id            String              @id @db.Uuid
+  email         String              @unique
+  passwordHash  String              @map("password_hash")
+  totpSecret    String              @map("totp_secret")
+  createdAt     DateTime            @default(now()) @map("created_at")
+  refreshTokens AdminRefreshToken[]
+
+  @@map("admin_users")
+}
+
+model AdminRefreshToken {
+  id        String    @id @db.Uuid
+  adminId   String    @map("admin_id") @db.Uuid
+  admin     AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@map("admin_refresh_tokens")
+}
+
+model Business {
+  id                         String            @id @db.Uuid
+  name                       String
+  currency                   String
+  shareMode                  String            @map("share_mode")
+  reserveRateBp              Int               @map("reserve_rate_bp")
+  spendLimitMinor            BigInt            @map("spend_limit_minor")
+  periodKind                 String            @map("period_kind")
+  status                     String            @default("draft")
+  lossCarryMinor             BigInt            @default(0) @map("loss_carry_minor")
+  reserveBalanceMinor        BigInt            @default(0) @map("reserve_balance_minor")
+  founderUserId              String            @map("founder_user_id") @db.Uuid
+  pendingFounderMembershipId String?           @map("pending_founder_membership_id") @db.Uuid
+  isDemo                     Boolean           @default(false) @map("is_demo")
+  periodStartsOn             DateTime?         @map("period_starts_on") @db.Date
+  periodEndsOn               DateTime?         @map("period_ends_on") @db.Date
+  launchedAt                 DateTime?         @map("launched_at")
+  frozenAt                   DateTime?         @map("frozen_at")
+  closedAt                   DateTime?         @map("closed_at")
+  createdAt                  DateTime          @default(now()) @map("created_at")
+  memberships                Membership[]
+  invitations                Invitation[]
+  contributions              Contribution[]
+  shareTables                ShareTable[]
+  ledger                     LedgerEntry[]
+  votes                      Vote[]
+  periods                    ReportingPeriod[]
+  tasks                      Task[]
+  messages                   ChatMessage[]
+  complaints                 Complaint[]
+  audit                      AuditEvent[]
+  files                      StoredFile[]
+  exitSettlements            ExitSettlement[]
+
+  @@map("businesses")
+}
+
+model Membership {
+  id         String    @id @db.Uuid
+  businessId String    @map("business_id") @db.Uuid
+  business   Business  @relation(fields: [businessId], references: [id])
+  userId     String    @map("user_id") @db.Uuid
+  user       User      @relation(fields: [userId], references: [id])
+  role       String
+  status     String    @default("active")
+  shareBp    Int       @default(0) @map("share_bp")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  exitedAt   DateTime? @map("exited_at")
+
+  @@unique([businessId, userId])
+  @@map("memberships")
+}
+
+model Invitation {
+  id         String    @id @db.Uuid
+  businessId String    @map("business_id") @db.Uuid
+  business   Business  @relation(fields: [businessId], references: [id])
+  code       String    @unique
+  email      String?
+  role       String    @default("partner")
+  createdBy  String    @map("created_by") @db.Uuid
+  viaVote    Boolean   @default(false) @map("via_vote")
+  expiresAt  DateTime  @map("expires_at")
+  acceptedAt DateTime? @map("accepted_at")
+  acceptedBy String?   @map("accepted_by") @db.Uuid
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  @@map("invitations")
+}
+
+model Contribution {
+  id            String                     @id @db.Uuid
+  businessId    String                     @map("business_id") @db.Uuid
+  business      Business                   @relation(fields: [businessId], references: [id])
+  membershipId  String                     @map("membership_id") @db.Uuid
+  kind          String
+  amountMinor   BigInt                     @map("amount_minor")
+  description   String
+  confirmedAt   DateTime?                  @map("confirmed_at")
+  taskId        String?                    @unique @map("task_id") @db.Uuid
+  createdAt     DateTime                   @default(now()) @map("created_at")
+  confirmations ContributionConfirmation[]
+
+  @@map("contributions")
+}
+
+model ContributionConfirmation {
+  id             String       @id @db.Uuid
+  contributionId String       @map("contribution_id") @db.Uuid
+  contribution   Contribution @relation(fields: [contributionId], references: [id])
+  membershipId   String       @map("membership_id") @db.Uuid
+  createdAt      DateTime     @default(now()) @map("created_at")
+
+  @@unique([contributionId, membershipId])
+  @@map("contribution_confirmations")
+}
+
+model ShareTable {
+  id          String            @id @db.Uuid
+  businessId  String            @map("business_id") @db.Uuid
+  business    Business          @relation(fields: [businessId], references: [id])
+  version     Int
+  createdAt   DateTime          @default(now()) @map("created_at")
+  lines       ShareLine[]
+  acceptances ShareAcceptance[]
+
+  @@unique([businessId, version])
+  @@map("share_tables")
+}
+
+model ShareLine {
+  id           String     @id @db.Uuid
+  shareTableId String     @map("share_table_id") @db.Uuid
+  shareTable   ShareTable @relation(fields: [shareTableId], references: [id])
+  membershipId String     @map("membership_id") @db.Uuid
+  shareBp      Int        @map("share_bp")
+
+  @@unique([shareTableId, membershipId])
+  @@map("share_lines")
+}
+
+model ShareAcceptance {
+  id           String     @id @db.Uuid
+  shareTableId String     @map("share_table_id") @db.Uuid
+  shareTable   ShareTable @relation(fields: [shareTableId], references: [id])
+  membershipId String     @map("membership_id") @db.Uuid
+  createdAt    DateTime   @default(now()) @map("created_at")
+
+  @@unique([shareTableId, membershipId])
+  @@map("share_acceptances")
+}
+
+model LedgerEntry {
+  id               String   @id @db.Uuid
+  businessId       String   @map("business_id") @db.Uuid
+  business         Business @relation(fields: [businessId], references: [id])
+  type             String
+  amountMinor      BigInt   @map("amount_minor")
+  occurredOn       DateTime @map("occurred_on") @db.Date
+  category         String
+  comment          String   @default("")
+  authorId         String?  @map("author_id") @db.Uuid
+  correctsEntryId  String?  @map("corrects_entry_id") @db.Uuid
+  correctionReason String?  @map("correction_reason")
+  voteId           String?  @map("vote_id") @db.Uuid
+  vote             Vote?    @relation(fields: [voteId], references: [id])
+  clientMutationId String?  @unique @map("client_mutation_id")
+  receiptFileId    String?  @map("receipt_file_id") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  @@index([businessId, occurredOn])
+  @@map("ledger_entries")
+}
+
+model Vote {
+  id         String        @id @db.Uuid
+  businessId String        @map("business_id") @db.Uuid
+  business   Business      @relation(fields: [businessId], references: [id])
+  kind       String
+  subject    String
+  thresholdBp Int          @map("threshold_bp")
+  title      String
+  payload    Json
+  createdBy  String        @map("created_by") @db.Uuid
+  createdAt  DateTime      @default(now()) @map("created_at")
+  ballots    Ballot[]
+  decision   VoteDecision?
+  ledger     LedgerEntry[]
+
+  @@index([businessId, createdAt])
+  @@map("votes")
+}
+
+model Ballot {
+  id           String   @id @db.Uuid
+  voteId       String   @map("vote_id") @db.Uuid
+  vote         Vote     @relation(fields: [voteId], references: [id])
+  membershipId String   @map("membership_id") @db.Uuid
+  choice       String
+  shareBp      Int      @map("share_bp")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@unique([voteId, membershipId])
+  @@map("ballots")
+}
+
+model VoteDecision {
+  id        String   @id @db.Uuid
+  voteId    String   @unique @map("vote_id") @db.Uuid
+  vote      Vote     @relation(fields: [voteId], references: [id])
+  result    String
+  yesBp     Int      @map("yes_bp")
+  noBp      Int      @map("no_bp")
+  quorumBp  Int      @map("quorum_bp")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("vote_decisions")
+}
+
+model ReportingPeriod {
+  id                 String               @id @db.Uuid
+  businessId         String               @map("business_id") @db.Uuid
+  business           Business             @relation(fields: [businessId], references: [id])
+  startsOn           DateTime             @map("starts_on") @db.Date
+  endsOn             DateTime             @map("ends_on") @db.Date
+  status             String
+  incomeMinor        BigInt               @map("income_minor")
+  expenseMinor       BigInt               @map("expense_minor")
+  lossCarryInMinor   BigInt               @map("loss_carry_in_minor")
+  profitMinor        BigInt               @map("profit_minor")
+  reserveMinor       BigInt               @map("reserve_minor")
+  distributableMinor BigInt               @map("distributable_minor")
+  remainderMinor     BigInt               @map("remainder_minor")
+  lossCarryOutMinor  BigInt               @map("loss_carry_out_minor")
+  createdAt          DateTime             @default(now()) @map("created_at")
+  confirmedAt        DateTime?            @map("confirmed_at")
+  payouts            Payout[]
+  confirmations      PeriodConfirmation[]
+
+  @@index([businessId, endsOn])
+  @@map("reporting_periods")
+}
+
+model PeriodConfirmation {
+  id           String          @id @db.Uuid
+  periodId     String          @map("period_id") @db.Uuid
+  period       ReportingPeriod @relation(fields: [periodId], references: [id])
+  membershipId String          @map("membership_id") @db.Uuid
+  createdAt    DateTime        @default(now()) @map("created_at")
+
+  @@unique([periodId, membershipId])
+  @@map("period_confirmations")
+}
+
+model Payout {
+  id           String          @id @db.Uuid
+  periodId     String          @map("period_id") @db.Uuid
+  period       ReportingPeriod @relation(fields: [periodId], references: [id])
+  membershipId String          @map("membership_id") @db.Uuid
+  amountMinor  BigInt          @map("amount_minor")
+  status       String          @default("obligated")
+  markedPaidBy String?         @map("marked_paid_by") @db.Uuid
+  markedPaidAt DateTime?       @map("marked_paid_at")
+  confirmedAt  DateTime?       @map("confirmed_at")
+
+  @@map("payouts")
+}
+
+model ExitSettlement {
+  id           String   @id @db.Uuid
+  businessId   String   @map("business_id") @db.Uuid
+  business     Business @relation(fields: [businessId], references: [id])
+  membershipId String   @map("membership_id") @db.Uuid
+  amountMinor  BigInt   @map("amount_minor")
+  voteId       String   @map("vote_id") @db.Uuid
+  status       String   @default("obligated")
+  markedPaidBy String?  @map("marked_paid_by") @db.Uuid
+  markedPaidAt DateTime? @map("marked_paid_at")
+  confirmedAt  DateTime? @map("confirmed_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("exit_settlements")
+}
+
+model Task {
+  id          String    @id @db.Uuid
+  businessId  String    @map("business_id") @db.Uuid
+  business    Business  @relation(fields: [businessId], references: [id])
+  title       String
+  description String    @default("")
+  assigneeId  String    @map("assignee_id") @db.Uuid
+  dueOn       DateTime? @map("due_on") @db.Date
+  status      String    @default("new")
+  costMinor   BigInt?   @map("cost_minor")
+  createdBy   String    @map("created_by") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  @@index([businessId])
+  @@map("tasks")
+}
+
+model ChatMessage {
+  id         String   @id @db.Uuid
+  businessId String   @map("business_id") @db.Uuid
+  business   Business @relation(fields: [businessId], references: [id])
+  authorId   String?  @map("author_id") @db.Uuid
+  body       String
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([businessId, createdAt])
+  @@map("chat_messages")
+}
+
+model Complaint {
+  id         String    @id @db.Uuid
+  businessId String    @map("business_id") @db.Uuid
+  business   Business  @relation(fields: [businessId], references: [id])
+  authorId   String    @map("author_id") @db.Uuid
+  targetId   String    @map("target_id") @db.Uuid
+  reason     String
+  status     String    @default("open")
+  resolution String?
+  resolvedBy String?   @map("resolved_by") @db.Uuid
+  createdAt  DateTime  @default(now()) @map("created_at")
+  resolvedAt DateTime? @map("resolved_at")
+
+  @@index([businessId, status])
+  @@map("complaints")
+}
+
+model AuditEvent {
+  id        String    @id @db.Uuid
+  businessId String?  @map("business_id") @db.Uuid
+  business  Business? @relation(fields: [businessId], references: [id])
+  actorType String    @map("actor_type")
+  actorId   String?   @map("actor_id") @db.Uuid
+  action    String
+  payload   Json
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@index([businessId, createdAt])
+  @@map("audit_events")
+}
+
+model Notification {
+  id        String    @id @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  user      User      @relation(fields: [userId], references: [id])
+  type      String
+  title     String
+  body      String
+  payload   Json
+  readAt    DateTime? @map("read_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+model EmailOutbox {
+  id        String   @id @db.Uuid
+  toEmail   String   @map("to_email")
+  subject   String
+  body      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("email_outbox")
+}
+
+model StoredFile {
+  id         String   @id @db.Uuid
+  businessId String   @map("business_id") @db.Uuid
+  business   Business @relation(fields: [businessId], references: [id])
+  uploaderId String?  @map("uploader_id") @db.Uuid
+  storageKey String   @map("storage_key")
+  sha256     String
+  mime       String
+  size       Int
+  name       String
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([businessId])
+  @@map("stored_files")
+}
+
+model ServiceSetting {
+  key   String @id
+  value Json
+
+  @@map("service_settings")
+}
